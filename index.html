@@ -21,10 +21,10 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <style>
 #stage{position:relative;height:100%;overflow:hidden;background:linear-gradient(var(--sky) 20%,var(--low));display:flex;flex-direction:column}
 #city{position:absolute;inset:auto 0 0;width:100%;height:34%}
-#tower{position:absolute;bottom:0;left:50%;height:70%;transform:translateX(-50%)}
-#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tower{position:relative;order:2;flex:1 1 0;min-height:0;width:100%;height:0;margin-top:8px}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #tower .l{transition:fill .25s}
-header{position:relative;text-align:center;padding:max(14px,env(safe-area-inset-top)) 16px 0;text-shadow:0 1px 10px var(--sky)}
+header{position:relative;order:1;z-index:2;flex:none;text-align:center;padding:max(14px,env(safe-area-inset-top)) 16px 0;text-shadow:0 1px 10px var(--sky)}
 #small{font-size:20px;color:var(--soft);min-height:28px}
 #big{font-weight:800;line-height:.95;font-size:clamp(56px,min(20vw,17vh),190px);white-space:nowrap}
 #big.word{font-size:clamp(40px,min(15vw,15vh),150px)}
@@ -32,6 +32,8 @@ header{position:relative;text-align:center;padding:max(14px,env(safe-area-inset-
 #big i{font-style:normal;display:inline-block;width:.61em;text-align:center}#big i.c{width:.27em}
 #msg{font-size:clamp(20px,3vh,28px);font-weight:700;min-height:1.4em;margin-top:4px}
 .stop #big,.stop #msg{color:var(--hot)}
+/* Altura fija durante las uvas para que la torre no salte al cambiar el texto. */
+.show header{min-height:calc(max(14px,env(safe-area-inset-top)) + 32px + .85*clamp(110px,min(42vw,25vh),280px) + 1.4*clamp(20px,3vh,28px))}
 </style>
 <main id="stage">
 <svg id="city" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -39,7 +41,7 @@ header{position:relative;text-align:center;padding:max(14px,env(safe-area-inset-
 <path d="M0 300V205h46v-30h52v52h40v-66h44v44h58v-24h36v60h62v-44h50v34h66v-58h40v70h70v-46h56v-26h44v52h62v-70h46v48h60v-26h50v44h58v-50h60V300Z" fill="#08383a"/>
 <path d="M0 300V258h80v-20h70v30h90v-22h84v26h110v-18h90v18h110v-30h92v24h96v-18h84v26h94V300Z" fill="#052c2f"/>
 </svg>
-<svg id="tower" viewBox="0 0 200 620" role="img" aria-label="Taipei 101: se enciende un nivel por cada uva"></svg>
+<svg id="tower" viewBox="0 0 200 620" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Taipei 101: se enciende un nivel por cada uva"></svg>
 <canvas id="fx" aria-hidden="true"></canvas>
 <header>
 <div id="small">Hora de Taipéi</div>
@@ -47,7 +49,7 @@ header{position:relative;text-align:center;padding:max(14px,env(safe-area-inset-
 <div id="msg" aria-live="polite"></div>
 </header>
 <style>
-footer{position:relative;margin-top:auto;padding:10px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#03201fe0 26%)}
+footer{position:relative;order:3;z-index:2;flex:none;margin-top:auto;padding:10px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#03201fe0 26%)}
 footer>*{max-width:560px;margin-inline:auto}
 #grapes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-bottom:10px}
 #grapes svg{width:100%;display:block;overflow:visible}
@@ -74,12 +76,15 @@ select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .own button{flex:1.7 1 0}
 #endmsg{margin:10px 0 0!important;font-weight:700}#endmsg.bad{color:#ffb0a3}
 .panel{max-height:max(170px,min(56vh,100vh - 350px));overflow-y:auto}
-.pan #grapes{display:none}
+.pan:not(.show) #tower{visibility:hidden;margin:0}
+@media (max-height:760px){.pan:not(.show) #grapes{display:none}}
 .show #plan,.show .row,.show #sync,.show .panel{display:none}
 .show.reh #exit{display:block!important;margin-top:4px}
 #exit{width:100%}
-@media (min-width:760px) and (min-aspect-ratio:1/1){
-#tower{left:76%;height:92%}
+@media (min-width:560px) and (min-aspect-ratio:1/1){
+#tower,.pan:not(.show) #tower{visibility:visible}
+#tower{position:absolute;bottom:0;left:76%;width:auto;height:92%;margin:0;transform:translateX(-50%)}
+header,.show header{min-height:0}
 header{text-align:left;padding:6vh 5vw 0}
 #big{font-size:clamp(64px,min(11.5vw,26vh),200px)}#big.word{font-size:clamp(52px,min(9.5vw,22vh),160px)}#big.num{font-size:clamp(120px,min(26vw,44vh),420px)}
 footer{width:54%;padding-left:5vw;background:none}footer>*{margin-inline:0}
@@ -217,9 +222,9 @@ function burst(x,y,p){
   boom();
 }
 function shoot(first){
-  const b=$('tower').getBoundingClientRect(),s=$('stage').getBoundingClientRect(),mx=b.left-s.left+b.width/2;
-  if(first){for(let i=0;i<8;i++)for(const k of [-1,1])rockets.push({x:mx+k*b.width*.2,y:b.top-s.top+b.height*(.3+i*.065),vx:k*W*(.006+Math.random()*.004),vy:-H*(.006+i*.0004),t:16+i*3});return}
-  const k=Math.random()<.5?-1:1;rockets.push({x:mx+k*b.width*.2,y:b.top-s.top+b.height*(.28+Math.random()*.5),vx:k*W*Math.random()*.009,vy:-H*(.006+Math.random()*.008),t:24+Math.random()*22});
+  const b=$('tower').getBoundingClientRect(),s=$('stage').getBoundingClientRect(),mx=b.left-s.left+b.width/2,tw=Math.min(b.width,b.height*200/620);
+  if(first){for(let i=0;i<8;i++)for(const k of [-1,1])rockets.push({x:mx+k*tw*.2,y:b.top-s.top+b.height*(.3+i*.065),vx:k*W*(.006+Math.random()*.004),vy:-H*(.006+i*.0004),t:16+i*3});return}
+  const k=Math.random()<.5?-1:1;rockets.push({x:mx+k*tw*.2,y:b.top-s.top+b.height*(.28+Math.random()*.5),vx:k*W*Math.random()*.009,vy:-H*(.006+Math.random()*.008),t:24+Math.random()*22});
 }
 function drawStill(){cx.clearRect(0,0,W,H);for(let i=0;i<9;i++){const x=W*(.1+.8*((i*37%100)/100)),y=H*(.08+.4*((i*53%100)/100)),R=Math.min(W,H)*.13;cx.strokeStyle=COL[i%6];cx.lineWidth=2;for(let a=0;a<24;a++){const t=a/24*6.283;cx.beginPath();cx.moveTo(x+Math.cos(t)*R*.35,y+Math.sin(t)*R*.35);cx.lineTo(x+Math.cos(t)*R,y+Math.sin(t)*R);cx.stroke()}}}
 let last=0,opened=false,mid=false;
@@ -276,7 +281,7 @@ setInterval(schedule,120);
 $('go').onclick=async()=>{const was=ac&&ac.state==='running';await arm();if(ac&&ac.state==='running')bell(ac.currentTime+.03,196,.6,3)};
 $('reh').onclick=async()=>{
   if(soon(150000)){synced='Ya no da tiempo a ensayar: empieza la de verdad.';note();return}
-  await arm();done.clear();parts=[];rockets=[];opened=false;reh=T-62000-real();$('exit').hidden=false;k0='';
+  open('');await arm();done.clear();parts=[];rockets=[];opened=false;reh=T-62000-real();$('exit').hidden=false;k0='';
 };
 $('exit').onclick=endReh;
 const PAN=[['when','end'],['fix','adj']];
@@ -287,6 +292,7 @@ function choose(t){
   if(t-62000<real()){e.className='bad';e.textContent='Para acabar a las '+clock(t)+' ya no da tiempo. Elige una hora más tarde.';e.scrollIntoView({block:'nearest'});return}
   plan(t);k0='';try{localStorage.setItem('uvas-fin',t)}catch{}
   e.className='';e.textContent='Guardado: primera uva a las '+clock(FIRST)+'.';e.scrollIntoView({block:'nearest'});
+  setTimeout(()=>{if(!$('end').hidden&&!e.hidden&&!e.className)open('')},1800);
 }
 [['hh',24],['mm',60],['ss',60]].forEach(([i,n])=>$(i).innerHTML=Array.from({length:n},(_,k)=>`<option>${String(k).padStart(2,'0')}</option>`).join(''));
 document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>choose(M+b.dataset.e*1000));
