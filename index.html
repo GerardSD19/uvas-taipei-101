@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Uvas en Taipei 101</title>
+<meta name="claude:search" content="A New Year's Eve countdown page for eating the twelve Spanish grapes in Taipei. Bells ring every three seconds before midnight, so the last grape ends exactly when the fireworks begin, at 00:00 or at another time the person picks. A drawing of the Taipei 101 tower lights up one level per grape. It has sound, a rehearsal mode and a fine clock adjustment.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{--sky:#04282b;--low:#0d5550;--ink:#f3fbe9;--soft:#b9d8cf;--grape:#d6ef76;--skin:#8fb53a;--hot:#ff5a4f;--jade:#12474a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--sky);color:var(--ink);font:500 17px/1.4 "Saira Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;font-weight:700;color:var(--ink);background:#0a3a3c;border:1px solid #3f7f78;border-radius:10px;min-height:46px;padding:6px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:100%;overflow:hidden;background:linear-gradient(var(--sky) 20%,var(--low));display:flex;flex-direction:column}
+#city{position:absolute;inset:auto 0 0;width:100%;height:34%}
+#tower{position:absolute;bottom:0;left:50%;height:70%;transform:translateX(-50%)}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tower .l{transition:fill .25s}
+header{position:relative;text-align:center;padding:max(14px,env(safe-area-inset-top)) 16px 0;text-shadow:0 1px 10px var(--sky)}
+#small{font-size:20px;color:var(--soft);min-height:28px}
+#big{font-weight:800;line-height:.95;font-size:clamp(56px,min(20vw,17vh),190px);white-space:nowrap}
+#big.word{font-size:clamp(40px,min(15vw,15vh),150px)}
+#big.num{font-size:clamp(110px,min(42vw,25vh),280px);color:var(--grape);line-height:.85}
+#big i{font-style:normal;display:inline-block;width:.61em;text-align:center}#big i.c{width:.27em}
+#msg{font-size:clamp(20px,3vh,28px);font-weight:700;min-height:1.4em;margin-top:4px}
+.stop #big,.stop #msg{color:var(--hot)}
+</style>
+<main id="stage">
+<svg id="city" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 150C120 60 210 90 300 150S470 200 560 130 760 40 860 100 960 130 1000 110V300H0Z" fill="#0b4644"/>
+<path d="M0 300V205h46v-30h52v52h40v-66h44v44h58v-24h36v60h62v-44h50v34h66v-58h40v70h70v-46h56v-26h44v52h62v-70h46v48h60v-26h50v44h58v-50h60V300Z" fill="#08383a"/>
+<path d="M0 300V258h80v-20h70v30h90v-22h84v26h110v-18h90v18h110v-30h92v24h96v-18h84v26h94V300Z" fill="#052c2f"/>
+</svg>
+<svg id="tower" viewBox="0 0 200 620" role="img" aria-label="Taipei 101: se enciende un nivel por cada uva"></svg>
+<canvas id="fx" aria-hidden="true"></canvas>
+<header>
+<div id="small">Hora de Taipéi</div>
+<div id="big"></div>
+<div id="msg" aria-live="polite"></div>
+</header>
+<style>
+footer{position:relative;margin-top:auto;padding:10px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#03201fe0 26%)}
+footer>*{max-width:560px;margin-inline:auto}
+#grapes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-bottom:10px}
+#grapes svg{width:100%;display:block;overflow:visible}
+#grapes .g{transition:transform .25s,opacity .25s}
+#grapes .eaten{opacity:.22;transform:scale(.7)}
+#grapes .now{transform:scale(1.35)}
+#plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;font-size:15px;line-height:1.2;color:var(--soft);margin-bottom:12px}
+#plan b{display:block;font-size:clamp(15px,4.4vw,20px);color:var(--ink)}
+.row{display:flex;gap:8px;justify-content:center}
+.row button{flex:1 1 0}
+#go{flex:1.7 1 0;background:var(--grape);color:#12260a;border-color:var(--grape)}
+#go.on{background:#0a3a3c;color:var(--grape)}
+#sync{font-size:15px;color:var(--soft);text-align:center;margin-top:8px;line-height:1.25}
+.panel{background:#06302f;border:1px solid #3f7f78;border-radius:12px;padding:12px;margin-bottom:10px}
+.panel p{margin:0 0 10px;font-size:16px;line-height:1.3}
+footer .row+.row{margin-top:8px}
+.pre{display:grid;gap:6px;margin-bottom:10px}
+.pre button{display:flex;align-items:center;gap:12px;text-align:left;font-weight:500;font-size:16px;line-height:1.15;padding:6px 12px}
+.pre b{font-size:20px;flex:none}
+.pre [aria-pressed=true]{background:var(--grape);color:#12260a;border-color:var(--grape)}
+.own{align-items:center;font-weight:700}
+select{font:inherit;font-weight:700;font-size:18px;color:var(--ink);background:#0a3a3c;border:1px solid #3f7f78;border-radius:10px;height:46px;flex:1 1 0;padding:0;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center}
+select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.own button{flex:1.7 1 0}
+#endmsg{margin:10px 0 0!important;font-weight:700}#endmsg.bad{color:#ffb0a3}
+.panel{max-height:max(170px,min(56vh,100vh - 350px));overflow-y:auto}
+.pan #grapes{display:none}
+.show #plan,.show .row,.show #sync,.show .panel{display:none}
+.show.reh #exit{display:block!important;margin-top:4px}
+#exit{width:100%}
+@media (min-width:760px) and (min-aspect-ratio:1/1){
+#tower{left:76%;height:92%}
+header{text-align:left;padding:6vh 5vw 0}
+#big{font-size:clamp(64px,min(11.5vw,26vh),200px)}#big.word{font-size:clamp(52px,min(9.5vw,22vh),160px)}#big.num{font-size:clamp(120px,min(26vw,44vh),420px)}
+footer{width:54%;padding-left:5vw;background:none}footer>*{margin-inline:0}
+}
+@media (max-height:480px){#plan{display:none}.panel p{display:none}}
+</style>
+<footer>
+<div id="grapes" role="img" aria-label="Doce uvas"></div>
+<div id="plan">
+<span><b id="p0"></b>cuartos</span><span><b id="p1"></b>1.ª uva</span><span><b id="p2"></b>12.ª uva</span><span><b id="p3"></b>fuegos</span>
+</div>
+<div id="end" class="panel" hidden>
+<p>¿A qué hora acaban las uvas y empiezan los fuegos de la pantalla?</p>
+<div class="pre">
+<button data-e="-10"><b>23:59:50</b>Un poco antes, para cantar la cuenta atrás</button>
+<button data-e="0"><b>00:00:00</b>Justo con los fuegos de la torre</button>
+<button data-e="36"><b>00:00:36</b>Como en España, primera uva a medianoche</button>
+</div>
+<div class="row own"><select id="hh" aria-label="Hora"></select>:<select id="mm" aria-label="Minutos"></select>:<select id="ss" aria-label="Segundos"></select><button id="own">Usar</button></div>
+<p id="endmsg" role="status" hidden></p>
+</div>
+<div id="adj" class="panel" hidden>
+<p>Si el reloj de la torre o de la pantalla grande no va igual que este, muévelo hasta que coincidan.</p>
+<div class="row"><button data-d="-1000">−1 s</button><button data-d="-100">−0,1</button><button data-d="100">+0,1</button><button data-d="1000">+1 s</button></div>
+<div class="row"><button id="zero">Quitar ajuste</button><button id="again">Sincronizar otra vez</button></div>
+</div>
+<div class="row"><button id="go">Activar sonido</button><button id="reh">Ensayar</button></div>
+<div class="row"><button id="when" aria-expanded="false" aria-controls="end">Elegir hora</button><button id="fix" aria-expanded="false" aria-controls="adj">Ajustar reloj</button></div>
+<button id="exit" hidden>Salir del ensayo</button>
+<div id="sync">Comprobando la hora…</div>
+</footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),M=Date.UTC(2026,11,31,16,0,0),GAP=3000;
+/* M: medianoche real. T: fin de las uvas e inicio de los fuegos de la pantalla (se puede elegir). */
+let T=M,FIRST,Q,EV,done=new Set();
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ORD=['primera','segunda','tercera','cuarta','quinta','sexta','séptima','octava','novena','décima','undécima','última'];
+
+const clock=n=>new Date(n+288e5).toISOString().slice(11,19);
+
+/* ---------- hora ---------- */
+let off=0,adj=0,reh=0,synced='';
+try{adj=+localStorage.getItem('uvas-adj')||0}catch{}
+const real=()=>Date.now()+off+adj,now=()=>real()+reh;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const sec=ms=>(ms>0?'+':'−')+(Math.abs(ms)/1000).toFixed(1).replace('.',',')+' s';
+function note(){$('sync').textContent=synced+(adj?' Ajuste manual: '+sec(adj)+'.':'')}
+let busy=false;
+/* La cabecera Date del servidor va en segundos enteros: con varias muestras se acota el desfase real. */
+async function sync(){
+  if(busy)return;busy=true;$('sync').textContent='Comprobando la hora…';
+  let lo=-1e15,hi=1e15;
+  try{
+    if(!location.protocol.startsWith('http'))throw 0;
+    for(let k=0;k<14;k++){
+      const c=new AbortController(),to=setTimeout(()=>c.abort(),4000),t0=Date.now();
+      const r=await fetch(location.pathname+'?t='+t0+k,{method:'HEAD',cache:'no-store',signal:c.signal});
+      const t1=Date.now(),d=Date.parse(r.headers.get('date'));clearTimeout(to);
+      if(!d)throw 0;
+      lo=Math.max(lo,d-t1);hi=Math.min(hi,d+1000-t0);
+      if(lo>hi+60)throw 0;
+      await wait(170+Math.random()*120);
+    }
+    if(lo<=80&&hi>=-80){off=0;synced='Hora comprobada con el servidor: tu reloj va bien.'}
+    else{off=(lo+hi)/2;synced='Hora corregida con el servidor: '+sec(off)+'.'}
+  }catch{off=0;synced='Usando la hora automática de este dispositivo.'}
+  busy=false;note();
+}
+
+/* ---------- dibujo ---------- */
+{
+  let s='',y=620;const lv=(d,w)=>{s+=`<g><path class="l" d="${d}" fill="#22706d"/><path d="${w}" fill="#000" opacity=".22"/></g>`};
+  const lines=(a,b,l,r)=>{for(let k=1;k<4;k++){const yy=a+(b-a)*k/4;s+=`<path d="M${l} ${yy}H${r}" stroke="#04282b" stroke-opacity=".45" stroke-width="2"/>`}};
+  for(let i=0;i<3;i++){const b=62-i*8,t=b-8,h=42;lv(`M${100-b} ${y}L${100-t} ${y-h+3}H${100+t}L${100+b} ${y}Z`,`M100 ${y}V${y-h+3}H${100+t}L${100+b} ${y}Z`);lines(y,y-h+3,100-t+3,100+t-3);y-=h}
+  for(let i=0;i<8;i++){const b=34-i*.7,t=b+9,h=42;lv(`M${100-b} ${y}L${100-t} ${y-h+4}H${100+t}L${100+b} ${y}Z`,`M100 ${y}V${y-h+4}H${100+t}L${100+b} ${y}Z`);lines(y,y-h+4,100-b+2,100+b-2);y-=h}
+  lv(`M78 ${y}V${y-14}H86V${y-28}H93V${y-46}H97L99 ${y-150}H101L103 ${y-46}H107V${y-28}H114V${y-14}H122V${y}Z`,`M100 ${y}V${y-150}H101L103 ${y-46}H107V${y-28}H114V${y-14}H122V${y}Z`);
+  $('tower').innerHTML=s;
+  $('grapes').innerHTML=ORD.map(()=>`<svg viewBox="0 0 40 48"><g class="g" style="transform-origin:20px 28px"><path d="M20 12C20 6 23 3 27 2" stroke="#9a7b4a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="20" cy="28" rx="15" ry="17" fill="#d6ef76"/><path d="M33 19A15 17 0 0 1 9 40 20 20 0 0 0 33 19Z" fill="#8fb53a"/><ellipse cx="14" cy="21" rx="3.5" ry="5" fill="#fff" opacity=".75" transform="rotate(25 14 21)"/></g></svg>`).join('');
+}
+const levels=[...document.querySelectorAll('#tower .l')],grapes=[...document.querySelectorAll('#grapes .g')];
+
+/* ---------- sonido ---------- */
+let ac=null,out=null,lock=null;
+function bell(at,f,vol,len){
+  for(const [m,g,d] of [[.5,.5,1],[1,1,.8],[1.19,.55,.6],[1.5,.4,.5],[2,.5,.4],[2.74,.25,.25],[4.1,.12,.12]]){
+    const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f*m;
+    v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(vol*g,at+.006);v.gain.exponentialRampToValueAtTime(.0001,at+len*d);
+    o.connect(v).connect(out);o.start(at);o.stop(at+len*d+.05);
+  }
+}
+let noise=null,lastBoom=0;
+function boom(){
+  if(!ac||ac.state!=='running'||ac.currentTime-lastBoom<.16)return;lastBoom=ac.currentTime;
+  if(!noise){noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/d.length*7)}
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.playbackRate.value=.6+Math.random()*.5;
+  f.type='lowpass';f.frequency.value=300+Math.random()*900;g.gain.value=.5;s.connect(f).connect(g).connect(out);s.start();
+}
+async function awake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{lock=null}}
+async function arm(){
+  try{
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.55;out.connect(c).connect(ac.destination)}
+    if(ac.state!=='running')await ac.resume();
+  }catch{}
+  awake();paintGo();
+}
+function paintGo(){const on=ac&&ac.state==='running';$('go').textContent=on?'Probar campana':'Activar sonido';$('go').classList.toggle('on',!!on)}
+
+/* Cada golpe se programa con antelación en el reloj de audio, más preciso que los temporizadores. */
+function plan(t){
+  T=t;FIRST=T-12*GAP;Q=[56,52,48,44].map(s=>T-s*1000);done.clear();
+  EV=[...Q.flatMap(t=>[[t,440,.3,1.6],[t+900,349,.3,2]]),...ORD.map((_,i)=>[FIRST+i*GAP,196,.6,3.4])];
+  [Q[0],FIRST,T-GAP,T].forEach((t,i)=>$('p'+i).textContent=clock(t));
+  const [h,m,s]=clock(T).split(':');$('hh').value=h;$('mm').value=m;$('ss').value=s;
+  document.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',M+b.dataset.e*1000===T));
+}
+function schedule(){
+  const n=now();
+  EV.forEach((e,i)=>{
+    const dt=e[0]-n;if(done.has(i)||dt>700||dt<-250)return;done.add(i);
+    if(ac&&ac.state==='running')bell(ac.currentTime+Math.max(0,dt/1000-(ac.outputLatency||0)),e[1],e[2],e[3]);
+    if(i>=8)setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(180)}catch{}},Math.max(0,dt));
+  });
+}
+
+/* ---------- fuegos ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');let W=0,H=0,parts=[],rockets=[],nextShot=0,still=false;
+function size(){const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);still=false}
+const fxSize=new ResizeObserver(size);fxSize.observe(cv);
+const COL=['#d6ef76','#ff5a4f','#ffffff','#7fe3d2','#ffb0a3','#ffe08a'],pick=a=>a[Math.random()*a.length|0];
+function burst(x,y,p){
+  const c=pick(COL),c2=pick(COL),n=(W<600?54:80)*p|0,v=Math.min(W,H)*.0052*(.7+Math.random()*.6);
+  for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,s=v*(i%3?1:.55)*(.9+Math.random()*.2);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,d:.010+Math.random()*.008,c:i%3?c:c2})}
+  boom();
+}
+function shoot(first){
+  const b=$('tower').getBoundingClientRect(),s=$('stage').getBoundingClientRect(),mx=b.left-s.left+b.width/2;
+  if(first){for(let i=0;i<8;i++)for(const k of [-1,1])rockets.push({x:mx+k*b.width*.2,y:b.top-s.top+b.height*(.3+i*.065),vx:k*W*(.006+Math.random()*.004),vy:-H*(.006+i*.0004),t:16+i*3});return}
+  const k=Math.random()<.5?-1:1;rockets.push({x:mx+k*b.width*.2,y:b.top-s.top+b.height*(.28+Math.random()*.5),vx:k*W*Math.random()*.009,vy:-H*(.006+Math.random()*.008),t:24+Math.random()*22});
+}
+function drawStill(){cx.clearRect(0,0,W,H);for(let i=0;i<9;i++){const x=W*(.1+.8*((i*37%100)/100)),y=H*(.08+.4*((i*53%100)/100)),R=Math.min(W,H)*.13;cx.strokeStyle=COL[i%6];cx.lineWidth=2;for(let a=0;a<24;a++){const t=a/24*6.283;cx.beginPath();cx.moveTo(x+Math.cos(t)*R*.35,y+Math.sin(t)*R*.35);cx.lineTo(x+Math.cos(t)*R,y+Math.sin(t)*R);cx.stroke()}}}
+let last=0,opened=false,mid=false;
+function fireworks(t,n){
+  const on=n>=T&&(n-T<360000||n>=M&&n-M<360000);
+  if(calm){if(on&&!still){drawStill();still=true}else if(!on&&still){cx.clearRect(0,0,W,H);still=false}return}
+  if(!on&&!parts.length&&!rockets.length){opened=false;return}
+  const k=Math.min(3,(t-last)/16.7);last=t;
+  if(on){if(!opened){opened=true;mid=n>=M;shoot(true);nextShot=t+700}else if(!mid&&n>=M){mid=true;shoot(true)}else if(t>nextShot){shoot();nextShot=t+(parts.length>900?500:70+Math.random()*210)}}
+  cx.globalCompositeOperation='destination-out';cx.fillStyle='rgba(0,0,0,'+(1-Math.pow(.82,k))+')';cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation='lighter';
+  for(const r of rockets){r.x+=r.vx*k;r.y+=r.vy*k;r.vy+=H*.00012*k;r.t-=k;cx.fillStyle='#ffe9b8';cx.fillRect(r.x-1.5,r.y-1.5,3,3);if(r.t<=0)burst(r.x,r.y,parts.length>1400?.5:1)}
+  rockets=rockets.filter(r=>r.t>0);
+  for(const p of parts){const f=Math.pow(.975,k);p.vx*=f;p.vy=p.vy*f+.028*k;p.x+=p.vx*k;p.y+=p.vy*k;p.l-=p.d*k;if(p.l>0){cx.globalAlpha=Math.min(1,p.l*1.4);cx.fillStyle=p.c;cx.fillRect(p.x-1.3,p.y-1.3,2.6,2.6)}}
+  cx.globalAlpha=1;parts=parts.filter(p=>p.l>0);
+  if(!parts.length&&!rockets.length&&!on)cx.clearRect(0,0,W,H);
+}
+
+/* ---------- pantalla ---------- */
+const seen={};
+function set(id,v,html){if(seen[id]!==v){seen[id]=v;html?$(id).innerHTML=v:$(id).textContent=v}}
+const digits=s=>[...s].map(c=>c===':'?'<i class="c">:</i>':`<i>${c}</i>`).join('');
+let k0='';
+function paint(n){
+  const left=T-n,c=clock(n),i=n>=FIRST&&n<T?Math.floor((n-FIRST)/GAP):n>=T?12:-1;
+  let big=digits(c),cls='',small='Hora de Taipéi',msg='',stop=false;
+  const busyShow=left<=62000&&left>-360000;
+  if(left>62000){const m=Math.floor((FIRST-n)/60000);msg=m>=60?`Primera uva en ${Math.floor(m/60)} h ${m%60} min`:m>1?`Primera uva en ${m} minutos`:'Las uvas, en la mano'}
+  else if(n<Q[0]){small=c;big='¡Atentos!';cls='word';msg='Primero suenan los cuartos'}
+  else if(n<Q[3]+3000){small=c;big='Aún no';cls='word';msg='Son los cuartos';stop=true}
+  else if(n<FIRST){small=c;big='Ahora sí';cls='word';msg='Primera uva en '+Math.ceil((FIRST-n)/1000)}
+  else if(n<T){small=c;big=String(i+1);cls='num';msg=i===11?'¡La última!':'La '+ORD[i]}
+  else if(n<M){const z=Math.ceil((M-n)/1000);
+    if(z<=60||left>-20000){small=c;big='¡Hecho!';cls='word'}
+    msg=z<=60?'2027 en '+z:'2027 en '+(z>=3600?Math.floor(z/3600)+' h '+Math.floor(z%3600/60)+' min':Math.floor(z/60)+' min '+z%60+' s')}
+  else if(n-Math.max(T,M)<360000){small=c;big='¡Feliz 2027!';cls='word';msg='新年快樂'}
+  else{big='Feliz 2027';cls='word';msg='新年快樂';small='Hora de Taipéi: '+c}
+  if(reh)small='Ensayo, '+(small===c?c:small);
+  set('small',small);set('big',big,true);set('msg',msg);
+  const key=[cls,stop,busyShow,!!reh,i].join();
+  if(key!==k0){k0=key;$('big').className=cls;const s=$('stage').classList;s.toggle('stop',stop);s.toggle('show',busyShow&&(left>-20000||!!reh));s.toggle('reh',!!reh);
+    levels.forEach((l,j)=>l.setAttribute('fill',j<=i?(j===i&&i<12?'#ffffff':'#d6ef76'):'#22706d'));
+    grapes.forEach((g,j)=>{g.classList.toggle('eaten',j<i);g.classList.toggle('now',j===i)})}
+  if(busyShow&&!reh&&left<-20000)$('stage').classList.remove('show');
+}
+function endReh(){reh=0;done.clear();parts=[];rockets=[];opened=false;cx.clearRect(0,0,W,H);$('exit').hidden=true;k0=''}
+const soon=ms=>[T,M].some(x=>x-real()<ms&&real()<x);
+function tick(t){
+  if(reh&&(soon(75000)||now()>(M>T&&M-T<120000?M:T)+25000))endReh();
+  const n=now();paint(n);fireworks(t,n);requestAnimationFrame(tick);
+}
+setInterval(schedule,120);
+
+$('go').onclick=async()=>{const was=ac&&ac.state==='running';await arm();if(ac&&ac.state==='running')bell(ac.currentTime+.03,196,.6,3)};
+$('reh').onclick=async()=>{
+  if(soon(150000)){synced='Ya no da tiempo a ensayar: empieza la de verdad.';note();return}
+  await arm();done.clear();parts=[];rockets=[];opened=false;reh=T-62000-real();$('exit').hidden=false;k0='';
+};
+$('exit').onclick=endReh;
+const PAN=[['when','end'],['fix','adj']];
+const open=k=>PAN.forEach(([b,p])=>{const h=p!==k||!$(p).hidden;$(p).hidden=h;$(b).setAttribute('aria-expanded',!h);$('stage').classList.toggle('pan',PAN.some(x=>!$(x[1]).hidden))});
+PAN.forEach(([b,p])=>$(b).onclick=()=>{$('endmsg').hidden=true;open(p)});
+function choose(t){
+  const e=$('endmsg');e.hidden=false;
+  if(t-62000<real()){e.className='bad';e.textContent='Para acabar a las '+clock(t)+' ya no da tiempo. Elige una hora más tarde.';e.scrollIntoView({block:'nearest'});return}
+  plan(t);k0='';try{localStorage.setItem('uvas-fin',t)}catch{}
+  e.className='';e.textContent='Guardado: primera uva a las '+clock(FIRST)+'.';e.scrollIntoView({block:'nearest'});
+}
+[['hh',24],['mm',60],['ss',60]].forEach(([i,n])=>$(i).innerHTML=Array.from({length:n},(_,k)=>`<option>${String(k).padStart(2,'0')}</option>`).join(''));
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>choose(M+b.dataset.e*1000));
+/* De 12:00 a 23:59 es el 31 de diciembre; de 00:00 a 11:59, el 1 de enero. */
+$('own').onclick=()=>{const x=(+$('hh').value*3600+ +$('mm').value*60+ +$('ss').value)*1000;choose(M+x-(x>=432e5?864e5:0))};
+{let f=M;try{const v=+localStorage.getItem('uvas-fin');if(Math.abs(v-M)<=432e5)f=v}catch{}plan(f)}
+const save=()=>{try{localStorage.setItem('uvas-adj',adj)}catch{}note()};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{adj+=+b.dataset.d;save()});
+$('zero').onclick=()=>{adj=0;save()};$('again').onclick=sync;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(ac){ac.resume().catch(()=>{}).then(paintGo);awake()}}});
+document.addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume().then(paintGo).catch(()=>{})});
+size();requestAnimationFrame(tick);sync();
+setInterval(()=>{if(!reh&&!soon(300000)&&!document.hidden)sync()},900000);
+}
+</script>
+</body>
+</html>
